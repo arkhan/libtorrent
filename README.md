@@ -9,6 +9,19 @@ High performance torrent library for multiple clients.
 LibTorrent is a BitTorrent library written in C++ for *nix, with a focus on high performance and good code. The library differentiates itself from other implementations by transferring directly from file pages to the network stack.
 
 
+Changes in this fork
+--------------------
+
+Based on [rakshasa/libtorrent](https://github.com/rakshasa/libtorrent) 0.16.31 (`5d9ad86a`). It is meant to be used
+with [arkhan/rtorrent](https://github.com/arkhan/rtorrent), which ports the features of
+[rtorrent-ps-ch](https://github.com/chros73/rtorrent-ps-ch).
+
+* Partially done downloads: once every wanted chunk is there, the download behaves towards peers like a seeding one
+  (no interest, seeds are dropped or refused, no stall watch). Enabling files again dials the known peers.
+* `directory_events::flag_on_updated` no longer overlaps `flag_on_removed`, so `added` watches do not see removals.
+  Watching one directory for removals and for new or ready files is refused.
+* A choke group added after every download was erased no longer throws on the next tick.
+
 To learn how to use libtorrent visit the [Wiki](https://github.com/rakshasa/libtorrent/wiki).
 
 Clients must use `torrent::download_add` for external torrents and magnets.
