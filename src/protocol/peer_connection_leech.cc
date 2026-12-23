@@ -205,7 +205,7 @@ PeerConnection<type>::read_message() {
     // manager?
     m_down.mark_choked();
 
-    if (m_down.restore_interest(m_download->file_list()->is_done()))
+    if (m_down.restore_interest(m_download->file_list()->data()->is_partially_done()))
       write_insert_poll_safe();
 
     down_chunk_release();
@@ -734,13 +734,13 @@ PeerConnection<type>::read_have_chunk(uint32_t index) {
   // so that we keep accurate chunk statistics until that is done).
   if (m_peer_chunks.bitfield()->is_all_set()) {
     if (type == download::Download::CONNECTION_SEED ||
-        (type != download::Download::CONNECTION_INITIAL_SEED && m_download->file_list()->is_done()))
+        (type != download::Download::CONNECTION_INITIAL_SEED && m_download->file_list()->data()->is_partially_done()))
       throw close_connection();
 
     m_download->choke_group()->up_queue()->set_not_queued(this, &m_up.choke);
   }
 
-  if (type != download::Download::CONNECTION_LEECH || m_download->file_list()->is_done())
+  if (type != download::Download::CONNECTION_LEECH || m_download->file_list()->data()->is_partially_done())
     return;
 
   if (m_down.is_interested() && m_down.has_pending_request())

@@ -32,6 +32,7 @@ public:
   using PeerList::PeerList;
   using PeerList::connected;
   using PeerList::disconnected;
+  using PeerList::queue_redial_disconnected;
   using PeerList::set_info;
 };
 
@@ -340,4 +341,29 @@ test_peer_redial::test_plain_disconnect_not_queued() {
 
   CPPUNIT_ASSERT(list.available_list()->empty());
   CPPUNIT_ASSERT(peer->last_redial() == 0);
+}
+
+void
+test_peer_redial::test_requeue_disconnected() {
+  m_main_thread->test_set_cached_time(1000s);
+  torrent::download::DownloadContext context;
+  torrent::DownloadInfo info;
+  peer_list list(&context, &info);
+
+  auto dropped_address   = address("198.18.2.1", 40001);
+  auto connected_address = address("198.18.2.2", 40002);
+  auto silent_address    = address("198.18.2.3", 40003);
+  auto* dropped          = list.connected(sa(dropped_address), 0);
+  auto* connected        = list.connected(sa(connected_address), 0);
+  auto* silent           = list.connected(sa(silent_address), PeerList::connect_incoming); // no listen port
+
+  // As for a seed dropped by a download with nothing left to request: not queued at the time.
+  list.disconnected(dropped, PeerList::disconnect_set_time);
+  list.disconnected(silent, PeerList::disconnect_set_time);
+  CPPUNIT_ASSERT(dial_list(list).empty());
+
+  // Connected peers and those without a listen port stay off the list.
+  list.queue_redial_disconnected();
+  CPPUNIT_ASSERT(dial_list(list) == std::vector<std::string>{"198.18.2.1:40001"});
+  CPPUNIT_ASSERT_EQUAL(uint32_t{0}, dropped->last_handshake());
 }

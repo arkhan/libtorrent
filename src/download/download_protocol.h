@@ -104,6 +104,7 @@ public:
 
   void                update_idle_peers();
   void                stop_stall_watch();
+  void                stop_downloading();
 
   void                receive_chunk_done(unsigned int index);
   void                receive_initial_hash(data::HashChecker* hash_checker, HashQueue* hash_queue);

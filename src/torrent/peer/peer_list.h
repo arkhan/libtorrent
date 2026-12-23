@@ -80,6 +80,9 @@ public:
 
   uint32_t            cull_peers(int flags);
 
+  // Puts every known, disconnected peer back on the list to dial.
+  void                queue_redial_disconnected() LIBTORRENT_NO_EXPORT;
+
   const_iterator         begin() const  { return base_type::begin(); }
   const_iterator         end() const    { return base_type::end(); }
   const_reverse_iterator rbegin() const { return base_type::rbegin(); }

@@ -17,6 +17,7 @@ class test_peer_redial : public TestFixtureWithMainThread {
   CPPUNIT_TEST(test_not_for_bad_or_banned_peers);
   CPPUNIT_TEST(test_not_past_list_limit);
   CPPUNIT_TEST(test_plain_disconnect_not_queued);
+  CPPUNIT_TEST(test_requeue_disconnected);
 
   CPPUNIT_TEST_SUITE_END();
 
@@ -35,4 +36,5 @@ public:
   void test_not_for_bad_or_banned_peers();
   void test_not_past_list_limit();
   void test_plain_disconnect_not_queued();
+  void test_requeue_disconnected();
 };

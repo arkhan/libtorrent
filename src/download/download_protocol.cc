@@ -64,7 +64,7 @@ DownloadProtocol::DownloadProtocol(download::DownloadContext* context)
       if (!info()->is_active())
         return;
 
-      if (file_list()->is_done())
+      if (file_list()->data()->is_partially_done())
         info()->set_seeding_duration(info()->seeding_duration() + Manager::tick_interval);
       else
         info()->set_downloading_duration(info()->downloading_duration() + Manager::tick_interval);
@@ -240,7 +240,7 @@ void DownloadProtocol::start(int flags) {
   info()->set_flags(DownloadInfo::flag_active);
   chunk_list()->set_flags(ChunkList::flag_active);
 
-  if (!info()->is_meta_download() && !file_list()->is_done())
+  if (!info()->is_meta_download() && !file_list()->data()->is_partially_done())
     m_stall_watch = std::make_unique<StallWatch>();
 
   m_delegator.set_aggressive(false);
@@ -388,11 +388,10 @@ DownloadProtocol::receive_chunk_hash_succeeded(const ChunkHandle& handle) {
 
   if (file_list()->is_done()) {
     main_thread::replace_callback(m_callback_download_done, [this] { file_list()->mutable_data()->call_download_done(); });
-    connection_list()->erase_seeders();
-    stop_stall_watch();
-    info()->mutable_down_rate()->reset_rate();
+    stop_downloading();
   } else if (was_partial && data->wanted_chunks() == 0) {
     main_thread::replace_callback(m_callback_partial_state, [this] { file_list()->mutable_data()->call_partially_done(); });
+    stop_downloading();
   }
 
   if (!m_have_queue.empty() && m_have_queue.front().first >= this_thread::cached_time())
@@ -450,10 +449,27 @@ DownloadProtocol::receive_update_priorities() {
   if (!info()->is_active() || file_list()->is_done() || was_partial == (data->wanted_chunks() != 0))
     return;
 
-  if (was_partial)
+  if (was_partial) {
     main_thread::replace_callback(m_callback_partial_state, [this] { file_list()->mutable_data()->call_partially_done(); });
-  else
+    stop_downloading();
+  } else {
     main_thread::replace_callback(m_callback_partial_state, [this] { file_list()->mutable_data()->call_partially_restarted(); });
+
+    if (!info()->is_meta_download())
+      m_stall_watch = std::make_unique<StallWatch>();
+
+    // The seeds were dropped or refused, dial them again.
+    m_peer_list.queue_redial_disconnected();
+    receive_connect_peers();
+  }
+}
+
+// Nothing left to request, either everything or all wanted files are done.
+void
+DownloadProtocol::stop_downloading() {
+  connection_list()->erase_seeders();
+  stop_stall_watch();
+  info()->mutable_down_rate()->reset_rate();
 }
 
 void

@@ -393,6 +393,13 @@ PeerList::disconnected(iterator itr, int flags) {
 }
 
 void
+PeerList::queue_redial_disconnected() {
+  for (const auto& entry : *this)
+    if (!entry.second->is_connected())
+      queue_redial(entry.second.get());
+}
+
+void
 PeerList::queue_redial(PeerInfo* peer_info) {
   auto now = static_cast<uint32_t>(this_thread::cached_seconds().count());
 

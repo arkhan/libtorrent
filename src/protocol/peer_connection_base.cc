@@ -128,7 +128,7 @@ PeerConnectionBase::initialize(DownloadProtocol* download, PeerInfo* peerInfo, i
 
   m_peer_chunks.download_cache()->clear();
 
-  if (!m_download->file_list()->is_done()) {
+  if (!m_download->file_list()->data()->is_partially_done()) {
     m_down.mark_interested_and_schedule();
   }
 }
