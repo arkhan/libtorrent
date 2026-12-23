@@ -22,8 +22,9 @@ class LIBTORRENT_EXPORT directory_events : public system::Event {
 public:
   static constexpr int flag_on_added   = 0x1;
   static constexpr int flag_on_removed = 0x2;
-  static constexpr int flag_on_updated = 0x3;
   static constexpr int flag_on_ready   = 0x4;
+  // Must not share bits with the other flags, see notify_on().
+  static constexpr int flag_on_updated = 0x8;
 
   const char*         type_name() const override { return "directory_events"; }
 

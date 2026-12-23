@@ -38,9 +38,15 @@ normalize_directory_event_path(const std::string& path) {
 
 [[maybe_unused]] bool
 check_flags_conflict(int lhs, int rhs) {
+  // Watches on a directory share one descriptor and only the first slot gets the
+  // events, so 'removed' cannot be combined with 'added' or 'ready' either.
+  constexpr int appeared = directory_events::flag_on_added | directory_events::flag_on_ready;
+
   return
     ((lhs & directory_events::flag_on_ready) && (rhs & directory_events::flag_on_added)) ||
-    ((rhs & directory_events::flag_on_ready) && (lhs & directory_events::flag_on_added));
+    ((rhs & directory_events::flag_on_ready) && (lhs & directory_events::flag_on_added)) ||
+    ((lhs & directory_events::flag_on_removed) && (rhs & appeared)) ||
+    ((rhs & directory_events::flag_on_removed) && (lhs & appeared));
 }
 
 } // namespace

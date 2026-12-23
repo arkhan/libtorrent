@@ -17,6 +17,7 @@ CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(utils_directory_events_test, "torrent/util
 namespace {
 
 [[maybe_unused]] constexpr int added_flags = torrent::directory_events::flag_on_added | torrent::directory_events::flag_on_updated;
+static_assert((added_flags & torrent::directory_events::flag_on_removed) == 0, "'added' watches must not see removals.");
 
 void
 assert_mkdir(const std::string& path) {
