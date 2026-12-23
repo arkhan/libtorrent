@@ -123,13 +123,10 @@ ResourceManager::push_group(const std::string& name) {
 
   m_choke_groups.back()->set_name(name);
 
-  if (base_type::empty()) {
-    m_choke_groups.back()->set_first(nullptr);
-    m_choke_groups.back()->set_last(nullptr);
-  } else {
-    m_choke_groups.back()->set_first(&*base_type::end());
-    m_choke_groups.back()->set_last(&*base_type::end());
-  }
+  // Not nullptr when empty, as erased entries leave the storage allocated and
+  // validate_group_iterators() compares against it.
+  m_choke_groups.back()->set_first(std::to_address(base_type::end()));
+  m_choke_groups.back()->set_last(std::to_address(base_type::end()));
 
   m_choke_groups.back()->up_queue()->set_heuristics(HEURISTICS_UPLOAD_LEECH);
   m_choke_groups.back()->down_queue()->set_heuristics(HEURISTICS_DOWNLOAD_LEECH);
