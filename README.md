@@ -12,7 +12,7 @@ LibTorrent is a BitTorrent library written in C++ for *nix, with a focus on high
 Changes in this fork
 --------------------
 
-Based on [rakshasa/libtorrent](https://github.com/rakshasa/libtorrent) 0.16.31 (`5d9ad86a`). It is meant to be used
+Based on [rakshasa/libtorrent](https://github.com/rakshasa/libtorrent) 0.16.32 (`ec16aea3`). It is meant to be used
 with [arkhan/rtorrent](https://github.com/arkhan/rtorrent), which ports the features of
 [rtorrent-ps-ch](https://github.com/chros73/rtorrent-ps-ch).
 
