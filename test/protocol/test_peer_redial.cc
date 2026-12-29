@@ -111,7 +111,8 @@ test_peer_redial::test_context_culls_old_peers() {
   m_main_thread->test_set_cached_time(0s);
   torrent::download::DownloadContext context;
   torrent::DownloadInfo info;
-  peer_list list(&context, &info);
+  context.info = &info;
+  peer_list list(&context);
 
   auto old_address    = address("198.18.1.1", 40001);
   auto recent_address = address("198.18.1.2", 40002);
@@ -346,9 +347,9 @@ test_peer_redial::test_plain_disconnect_not_queued() {
 void
 test_peer_redial::test_requeue_disconnected() {
   m_main_thread->test_set_cached_time(1000s);
-  torrent::download::DownloadContext context;
   torrent::DownloadInfo info;
-  peer_list list(&context, &info);
+  peer_list list;
+  list.set_info(&info);
 
   auto dropped_address   = address("198.18.2.1", 40001);
   auto connected_address = address("198.18.2.2", 40002);
